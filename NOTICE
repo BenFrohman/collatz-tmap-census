@@ -5,3 +5,12 @@ This product includes original work by Benjamin Stanley Frohman
 (ORCID https://orcid.org/0009-0006-7068-3718), licensed under the
 Apache License, Version 2.0 (see LICENSE).
 Repository: https://github.com/BenFrohman/collatz-tmap-census
+
+Lean 4 formalization (CollatzCensus/): Copyright (c) 2026 Benjamin Stanley Frohman,
+licensed under the Apache License, Version 2.0.
+
+If you use this work, please cite it:
+  Benjamin Stanley Frohman (B.S. Frohman), "The T-map contracts at √3/2: a Collatz census
+  below 10^6, a length-16 parity-vector bijection, and a coral inverse tree" (2026),
+  ORCID https://orcid.org/0009-0006-7068-3718, https://github.com/BenFrohman/collatz-tmap-census
+See CITATION.cff.

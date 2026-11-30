@@ -50,3 +50,29 @@ Computational finite-window resolution. Does not prove Collatz.
 Cite this work with [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button).
 
 © 2026 Benjamin Stanley Frohman.
+
+## Lean 4 formalization
+
+`CollatzCensus/` formalizes the finite claims in Lean 4 (toolchain `leanprover/lean4:v4.30.0-rc1`,
+Mathlib `v4.30.0-rc1`). Every proof uses only `propext`, `Classical.choice` and `Quot.sound`;
+there is no `sorry`, `admit`, `native_decide` or custom axiom. The census of the window is
+checked by the Lean kernel itself (`decide +kernel` on a Boolean checker whose soundness is
+proved in `CollatzCensus/Checker.lean`). Read [`TRUTH_GATE.md`](TRUTH_GATE.md) first.
+
+"Stopping time" (delay) of `n` means the least `s` with `T^[s] n = 1`.
+
+| Claim | Lean theorem | Result |
+|---|---|---|
+| every `0 < n < 10^6` reaches 1 under `T` | `CollatzCensus.T_reaches_one` | proved |
+| max `T`-stopping time on the window | `CollatzCensus.max_stopping_T` | **329**, at 837799 |
+| "max stopping time 524 at 837799" in `T`-steps | `CollatzCensus.paper_claim_max_524_false` | false as written |
+| max stopping time of the unaccelerated map `C` | `CollatzCensus.max_stopping_C` | 524, at 837799 |
+| delay records on the window | `CollatzCensus.T_records`, `CollatzCensus.C_records` | all 44 of each |
+| `π_k : ℤ/2^kℤ → {0,1}^k` bijective, `k = 1..16` | `CollatzCensus.paper_claim_holds` | proved |
+| the same for every `k` (Terras) | `CollatzCensus.parity_bijective_all_k` | proved |
+| 433-node / 432-edge coral fragment is a tree | `CollatzCensus.coral_C_tree` | proved for the inverse tree of `C` grown 21 levels from 1 |
+| mean 0.865312 | — | not formalized (floating-point measurement) |
+
+Rebuild: `lake exe cache get && lake build`. The `Kernel certificate` workflow uploads the
+build log, the scans, `#print axioms` for every theorem, the external kernel re-check and a
+sha256 manifest as the `kernel-certificate` artifact.

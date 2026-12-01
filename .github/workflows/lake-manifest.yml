@@ -1,0 +1,28 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. Licensed under Apache-2.0.
+# Generates lake-manifest.json on CI from lakefile.lean (mathlib @ v4.30.0-rc1) and uploads it.
+# Runs when the lakefile or toolchain changes; the generated file is committed as is.
+name: Generate lake-manifest
+on:
+  pull_request:
+    paths: [lakefile.lean, lean-toolchain, .github/workflows/lake-manifest.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: lake update (resolves the pinned Mathlib tag; fetches the cache, never builds Mathlib)
+        run: |
+          lake update
+          cat lake-manifest.json
+          sha256sum lake-manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lake-manifest
+          path: lake-manifest.json

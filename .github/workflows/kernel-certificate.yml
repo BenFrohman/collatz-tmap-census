@@ -1,0 +1,105 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. Licensed under Apache-2.0.
+name: Kernel certificate
+
+# Rebuilds the development with its pinned toolchain and the Mathlib cache (Mathlib is never
+# rebuilt), checks that every .lean file is built, scans every tracked .lean file and the full
+# build log for sorry / admit / native_decide / axiom, runs collectAxioms (#print axioms) on
+# every theorem the build produces, re-checks every module with Lean's external kernel checker,
+# and uploads the raw files as the `kernel-certificate` artifact with a sha256 manifest.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kernel-certificate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require the pinned lake-manifest.json (otherwise Mathlib would be rebuilt)
+        run: |
+          test -f lake-manifest.json
+          grep -q '"name": *"mathlib"' lake-manifest.json
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Toolchain and revision
+        run: |
+          mkdir -p cert-out
+          {
+            echo "commit: $(git rev-parse HEAD)"
+            echo "lean-toolchain: $(cat lean-toolchain)"
+            echo "lean --version: $(lean --version)"
+            echo "lake --version: $(lake --version)"
+            echo "mathlib rev: $(python3 -c "import json;print([p['rev'] for p in json.load(open('lake-manifest.json'))['packages'] if p['name']=='mathlib'][0])")"
+            echo "date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } | tee cert-out/environment.txt
+      - name: Get Mathlib cache (never rebuilds Mathlib from source)
+        run: lake exe cache get
+      - name: Every .lean file is built (no skip lists)
+        run: |
+          set -o pipefail
+          python3 scripts/check_lean_coverage.py 2>&1 | tee cert-out/coverage.txt
+      - name: lake build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee cert-out/build.log
+      - name: Full build-log scan
+        run: |
+          set -o pipefail
+          python3 scripts/check_build_log.py cert-out/build.log 2>&1 | tee cert-out/build-log-scan.txt
+      - name: sorry / admit / native_decide / axiom scan of every tracked .lean file
+        run: |
+          set -o pipefail
+          python3 certificates/tools/sorry_scan.py 2>&1 | tee cert-out/sorry-scan.txt
+      - name: '#print axioms (collectAxioms) for every theorem in the built modules'
+        run: |
+          set -o pipefail
+          python3 certificates/tools/gen_audit.py cert-out/KernelCertificateAudit.lean cert-out/modules.txt
+          lake env lean cert-out/KernelCertificateAudit.lean > cert-out/axioms.raw.txt 2>&1 || { cat cert-out/axioms.raw.txt; exit 1; }
+          python3 certificates/tools/check_audit.py cert-out/axioms.raw.txt > cert-out/axioms.txt || { tail -50 cert-out/axioms.txt; exit 1; }
+          tail -1 cert-out/axioms.txt
+      - name: '#print axioms for the headline theorems (CollatzCensus/Axioms.lean, from the build log)'
+        run: |
+          set -o pipefail
+          python3 scripts/check_build_log.py cert-out/build.log --print-axioms cert-out/print-axioms.txt
+      - name: External kernel re-check of every module (leanchecker, one module per run)
+        # The stock checker treats its argument as a module-name prefix; we run the checker's own
+        # source with the single change `target.isPrefixOf m` -> `target == m`, once per module.
+        run: |
+          set -o pipefail
+          LEANBIN="$(dirname "$(elan which lean)")"
+          PREFIX="$(dirname "$LEANBIN")"
+          VER="$(sed 's/.*://' lean-toolchain | tr -d '[:space:]')"
+          test -f "$PREFIX/src/lean/LeanChecker.lean"
+          sed 's/target\.isPrefixOf m/target == m/' "$PREFIX/src/lean/LeanChecker.lean" > /tmp/LeanCheckerExact.lean
+          grep -q 'target == m' /tmp/LeanCheckerExact.lean
+          echo "checker: leanchecker source shipped with $VER (src/lean/LeanChecker.lean), prefix match -> exact match, run with lean --run" > cert-out/leanchecker.txt
+          check() { lake env lean --run /tmp/LeanCheckerExact.lean -v "$1"; }
+          while read -r m; do
+            [ -n "$m" ] || continue
+            if out=$(check "$m" 2>&1); then echo "$m: OK ($(echo "$out" | grep -c '^replaying') module replayed)"; else echo "$m: FAILED"; echo "$out" | tail -20; fi
+          done < cert-out/modules.txt | tee -a cert-out/leanchecker.txt
+          if grep -q ': FAILED$' cert-out/leanchecker.txt; then exit 1; fi
+          echo "RESULT: $(grep -c ': OK (' cert-out/leanchecker.txt) of $(grep -c . cert-out/modules.txt) modules replayed through the kernel, 0 failures" | tee -a cert-out/leanchecker.txt
+      - name: sha256 manifest of the certificate files
+        run: |
+          cd cert-out
+          find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256
+          cat MANIFEST.sha256
+          sha256sum MANIFEST.sha256
+      - name: Upload certificate files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-certificate
+          path: cert-out/

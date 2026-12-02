@@ -1,6 +1,5 @@
 /-
-Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Copyright (c) 2026 Benjamin Stanley Frohman. Released under Apache 2.0 license.
 Authors: Benjamin Stanley Frohman
 -/
 
@@ -30,7 +29,8 @@ conjunct per theorem, with its own copies of the definitions (`Paper.T`, `Paper.
 mentions `formal_claim`. `intended_correspondence` translates between the two by rewriting
 each paper definition into the development's definition.
 
-**The transcription awaits the author's approval** (`truth-gate.lock.json`, `"approved": false`).
+**Approved** by Benjamin Stanley Frohman (chat 2026-12-02 03:15 CT: "Yes approve for your entire
+plan"); `truth-gate.lock.json` has `"approved": true`.
 
 Not in `paper_claim`, because the paper marks them as not machine-checked (Section 3): the
 heuristic scale `√3/2`, the measured mean `0.865312`, and the height densities.

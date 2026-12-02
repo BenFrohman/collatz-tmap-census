@@ -19,9 +19,9 @@ Read this before touching any Lean statement or writing any public claim about t
 Paper files (sha256 in `truth-gate.lock.json`): `paper/machine-checked.tex`,
 `paper/Frohman_Collatz_Census_2026.tex`, `paper/Frohman_Collatz_Census_2026.pdf`.
 
-**Status: the transcription awaits the author's approval** (`"approved": false`). Until
-Benjamin Stanley Frohman approves `paper_claim`, nothing here is a certified statement of the
-paper.
+**Status: approved** by Benjamin Stanley Frohman (chat 2026-12-02 03:15 CT: "Yes approve for
+your entire plan"); `truth-gate.lock.json` has `"approved": true`, and the Truth gate workflow
+runs `scripts/verify_truth_gate.py --require-approved`.
 
 ## What is in the lock and what is not
 

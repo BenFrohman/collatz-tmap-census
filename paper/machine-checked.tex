@@ -1,0 +1,95 @@
+% Machine-checked results of "The T-map and the unaccelerated Collatz map below 10^6".
+% Every statement in this file is a theorem of the Lean 4 development
+% BenFrohman/collatz-tmap-census, commit 2cd290687b1666a120bf8bd1f31ac4ad38b1dcf4,
+% kernel-checked by the official CI run 46756041235 (workflow "Kernel certificate").
+\section{Machine-checked results (Lean 4, official CI)}
+\label{sec:machine-checked}
+
+Every statement in this section is a theorem of the Lean~4 development
+\texttt{BenFrohman/collatz-tmap-census} at commit
+\texttt{2cd290687b1666a120bf8bd1f31ac4ad38b1dcf4}, built and replayed through the Lean kernel by the
+official GitHub Actions run \texttt{46756041235} (workflow ``Kernel certificate'', toolchain
+\texttt{leanprover/lean4:v4.30.0-rc1}, Mathlib \texttt{0c154d67103f74be3a0f2c509f72ccbf5be9f2a7},
+\texttt{lake-manifest.json} sha256
+\texttt{43ab122f9418bbfcb20f3c952d35ace2c2e427c51e5f7c7dc378b735363c14d9}). The run reports
+0~uses of \texttt{sorry}, \texttt{admit} or \texttt{native\_decide}, no axiom declarations, 30 of 30
+modules replayed by \texttt{leanchecker}, and every theorem below depends on at most the axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The Lean name of each
+statement is given in brackets. All Lean names are in the namespace \texttt{CollatzCensus}.
+Nothing outside this section is machine-checked.
+
+\begin{mcdefinition}[The two maps; Lean \texttt{T}, \texttt{C}]\label{mc:maps}
+For $n\in\mathbb{N}=\{0,1,2,\dots\}$, with $\lfloor\cdot\rfloor$ division on $\mathbb{N}$,
+\[
+T(n)=\begin{cases} n/2 & n \bmod 2 = 0,\\ \lfloor (3n+1)/2\rfloor & n \bmod 2 = 1,\end{cases}
+\qquad
+C(n)=\begin{cases} n/2 & n \bmod 2 = 0,\\ 3n+1 & n \bmod 2 = 1.\end{cases}
+\]
+In Lean: \texttt{def T (n : ℕ) : ℕ := if n \% 2 = 0 then n / 2 else (3 * n + 1) / 2} and
+\texttt{def C (n : ℕ) : ℕ := if n \% 2 = 0 then n / 2 else 3 * n + 1}.
+$T$ is the accelerated map; $C$ is the unaccelerated Collatz map. For $f\colon\mathbb{N}\to\mathbb{N}$,
+$f^{k}$ is the $k$-fold iterate, $f^{0}=\mathrm{id}$.
+\end{mcdefinition}
+
+\begin{mcdefinition}[Stopping time; Lean \texttt{IsDelay}]\label{mc:stop}
+$s$ is the stopping time of $n$ under $f$ if $f^{s}(n)=1$ and $f^{j}(n)\neq 1$ for every $j<s$.
+\end{mcdefinition}
+
+\begin{mcdefinition}[Parity vector; Lean \texttt{parityVec}]\label{mc:parity}
+For $k\in\mathbb{N}$ and a class $r\in\mathbb{Z}/2^k\mathbb{Z}$ with least non-negative
+representative $\bar r$, $\pi_k(r)=\bigl(T^{i}(\bar r)\bmod 2\bigr)_{0\le i<k}\in\{0,1\}^k$.
+\end{mcdefinition}
+
+\begin{mcdefinition}[Coral fragment; Lean \texttt{coralVertices}, \texttt{coralGraph}]\label{mc:coral}
+$V=\{\,n\in\mathbb{N} : C^{j}(n)=1 \text{ for some } j\le 21\,\}$. $G$ is the simple graph on $V$ in
+which distinct $a,b\in V$ are adjacent if and only if ($a\neq 1$ and $C(a)=b$) or ($b\neq 1$ and
+$C(b)=a$); that is, one edge $\{n,C(n)\}$ for every vertex $n\neq 1$.
+\end{mcdefinition}
+
+\begin{mctheorem}[Census; \texttt{T\_reaches\_one}, \texttt{C\_reaches\_one}]\label{mc:census}
+For every $n$ with $0<n<10^6$ there is $k$ with $T^{k}(n)=1$, and there is $k$ with $C^{k}(n)=1$.
+\end{mctheorem}
+
+\begin{mctheorem}[Parity-vector bijection for every length; \texttt{parity\_bijective\_all\_k}, \texttt{parityVec\_bijective}]\label{mc:bij}
+For every $k\in\mathbb{N}$, the map $\pi_k\colon\mathbb{Z}/2^k\mathbb{Z}\to\{0,1\}^k$ is a bijection.
+\end{mctheorem}
+
+\begin{mctheorem}[Maximum $C$-stopping time; \texttt{max\_stopping\_C}]\label{mc:maxC}
+For every $n$ with $0<n<10^6$ and every $s$, if $s$ is the stopping time of $n$ under $C$, then
+$s\le 524$. The stopping time of $837799$ under $C$ is $524$.
+\end{mctheorem}
+
+\begin{mctheorem}[Maximum $T$-stopping time; \texttt{max\_stopping\_T}]\label{mc:maxT}
+For every $n$ with $0<n<10^6$ and every $s$, if $s$ is the stopping time of $n$ under $T$, then
+$s\le 329$. The stopping time of $837799$ under $T$ is $329$.
+\end{mctheorem}
+
+\begin{mctheorem}[Delay records of $C$; \texttt{C\_records}]\label{mc:records}
+For each pair $(n,s)$ in $(216367,385)$, $(230631,442)$, $(410011,448)$, $(511935,469)$,
+$(626331,508)$, $(837799,524)$: $s$ is the stopping time of $n$ under $C$, and for every $m$
+with $0<m<n$ there is $k<s$ with $C^{k}(m)=1$.
+\end{mctheorem}
+
+\begin{mctheorem}[The orbit of $27$ under $C$; \texttt{C\_seed\_27}]\label{mc:27C}
+The stopping time of $27$ under $C$ is $111$; $C^{k}(27)\le 9232$ for every $k\le 111$; and
+$C^{77}(27)=9232$.
+\end{mctheorem}
+
+\begin{mctheorem}[The orbit of $27$ under $T$; \texttt{T\_seed\_27}]\label{mc:27T}
+The stopping time of $27$ under $T$ is $70$; $T^{k}(27)\le 4616$ for every $k\le 70$; and
+$T^{45}(27)=4616$.
+\end{mctheorem}
+
+\begin{mctheorem}[The coral fragment is a tree; \texttt{coral\_C\_tree}]\label{mc:coraltree}
+$V$ has $433$ elements, $G$ has $432$ edges, and $G$ is a tree.
+\end{mctheorem}
+
+\begin{mctheorem}[Two $T$-step counts that do not hold; \texttt{T\_delay\_837799\_ne\_524}, \texttt{T\_delay\_27\_ne\_111}]\label{mc:not}
+$524$ is not the stopping time of $837799$ under $T$, and $111$ is not the stopping time of $27$
+under $T$.
+\end{mctheorem}
+
+The development also proves \texttt{T\_records} and \texttt{C\_records}: for each of $43$ seeds $n$
+from $2$ to $837799$ (the same seeds for both maps), the stopping time of $n$ and the record property
+above, under $T$ and under $C$ respectively. The statements are in
+\texttt{CollatzCensus/Window.lean}. The theorems do not state that these lists contain every record.

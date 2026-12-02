@@ -1,0 +1,142 @@
+% Copyright (c) 2026 Benjamin Stanley Frohman
+% This paper is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{newunicodechar}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+
+\theoremstyle{plain}
+\newtheorem{mctheorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{mcdefinition}[mctheorem]{Definition}
+\newtheorem{nmcclaim}{Not machine-checked}
+
+\title{The $T$-map and $\sqrt{3}/2$: a Collatz census below $10^6$,\\
+a parity-vector bijection for every length,\\
+and a coral inverse tree\\[4pt]
+\large Version 1.1 (corrected)}
+\author{Benjamin Stanley Frohman\\
+Independent Researcher, Texas, United States\\
+ORCID \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}}
+\date{1 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $T(n)=n/2$ for even $n$ and $T(n)=(3n+1)/2$ for odd $n$, and let $C(n)=n/2$ for even $n$ and
+$C(n)=3n+1$ for odd $n$. The following statements are proved in Lean~4 and kernel-checked by
+official continuous integration (Section~\ref{sec:machine-checked}): every $n$ with $0<n<10^6$
+reaches $1$ under $T$ and under $C$; the parity-vector map $\pi_k\colon\mathbb{Z}/2^k\mathbb{Z}\to\{0,1\}^k$
+of $T$ is a bijection for every $k$; on $0<n<10^6$ the maximum stopping time is $524$ under $C$
+and $329$ under $T$, both attained at $837799$; the orbit of $27$ has stopping time $111$ and peak
+$9232$ under $C$, and stopping time $70$ and peak $4616$ under $T$; and the inverse tree of $C$
+grown from $1$ for $21$ levels has $433$ vertices and $432$ edges and is a tree. A measured mean
+contraction $0.865312$ per $T$-step, compared with $\sqrt{3}/2=0.866025\ldots$, and a list of height
+densities are reported as floating-point measurements; they are not machine-checked. This note does
+not prove the Collatz conjecture.
+\end{abstract}
+
+\section{What this note is}
+
+This is a note about a finite window. It is not a proof that every orbit of $T$ reaches the cycle
+$\{1,2\}$; the Collatz conjecture remains open.
+
+Version~1.1 corrects version~1.0 (18 September 2026). Section~\ref{sec:machine-checked} lists the
+statements that are proved in Lean~4 and checked by the official CI of the repository
+\texttt{BenFrohman/collatz-tmap-census}, with the exact definitions used there.
+Section~\ref{sec:not-checked} contains the material that is \emph{not machine-checked}.
+Section~\ref{sec:corrections} lists what changed from version~1.0.
+
+\input{machine-checked}
+
+\section{Not machine-checked: the heuristic scale and the measurements}
+\label{sec:not-checked}
+
+\emph{Nothing in this section is machine-checked.} No statement here is formalized in the Lean
+development, and none is covered by the CI run cited in Section~\ref{sec:machine-checked}.
+
+\begin{nmcclaim}[Heuristic scale]
+On odd inputs the $+1$ in $(3n+1)/2$ is lower order, so the two leading multipliers of one $T$-step
+are $1/2$ and $3/2$. If the two cases occur with equal frequency, the geometric mean of one $T$-step
+is
+\begin{equation}\label{eq:scale}
+\Bigl(\tfrac12\cdot\tfrac32\Bigr)^{1/2}=\tfrac{\sqrt3}{2}=0.866025\ldots
+\end{equation}
+This is a heuristic. It is not a bound on any orbit.
+\end{nmcclaim}
+
+\begin{nmcclaim}[Measured drift]
+A floating-point computation over the seeds $0<n<10^6$ gave a geometric-mean contraction per
+$T$-step of $0.865312$; against \eqref{eq:scale} the absolute difference is $7.13\cdot10^{-4}$ and the
+relative difference $8.23\cdot10^{-4}$. The averaging procedure is not formalized, and the figure is
+a measurement, not a theorem.
+\end{nmcclaim}
+
+\begin{nmcclaim}[Height densities]
+Let $\sigma$ count the odd steps (applications of the branch $(3n+1)/2$) along a finite parity
+block. The measured masses of $\{\sigma\le k\}$ were
+$0.5,\ 0.75,\ 0.8125,\ 0.92578,\ 0.96773,\ 0.99029,\ 0.99817$.
+This is a census of residue classes, not an estimate for an infinite invariant measure.
+\end{nmcclaim}
+
+\section{Corrections to version 1.0}
+\label{sec:corrections}
+
+\begin{enumerate}
+\item \emph{Delay record $(837799,524)$ and the record table.} Version~1.0 called these
+``accelerated steps'' and ``$T$-steps''. They are steps of the unaccelerated map $C$
+(Theorems~\ref{mc:maxC} and~\ref{mc:records}). Under $T$ the maximum on the window is $329$, also at
+$837799$ (Theorem~\ref{mc:maxT}), and $524$ is not the $T$-stopping time of $837799$
+(Theorem~\ref{mc:not}).
+\item \emph{The seed $27$.} Version~1.0 stated $111$ $T$-steps and peak $9232$. These are the
+$C$-stopping time and $C$-peak (Theorem~\ref{mc:27C}). Under $T$ the orbit of $27$ has stopping
+time $70$ and peak $4616$ (Theorem~\ref{mc:27T}).
+\item \emph{The coral fragment.} Version~1.0 described ``the inverse graph of $T$ on a truncated
+window'' without defining the window. The $433$-vertex, $432$-edge tree is the inverse tree of $C$
+grown from $1$ for $21$ levels, defined exactly in Definition~\ref{mc:coral}
+(Theorem~\ref{mc:coraltree}).
+\item \emph{Parity vectors.} Version~1.0 stated the bijection for $k=1,\dots,16$ only, checked by
+enumeration. The Lean development proves it for every $k$ by induction on $k$ (Theorem~\ref{mc:bij}),
+the classical result of Terras~\cite{terras}.
+\item \emph{Wording.} Version~1.0 called its statements ``resolved'' and called \eqref{eq:scale}
+``the unique scale''. Version~1.1 separates the machine-checked statements
+(Section~\ref{sec:machine-checked}) from the heuristic and the measurements
+(Section~\ref{sec:not-checked}).
+\end{enumerate}
+
+\section{What this note does not prove}
+
+\begin{itemize}
+\item The Collatz conjecture.
+\item Absence of a second cycle, or of a divergent orbit, outside the window $0<n<10^6$.
+\item A bound on stopping times for all $n$.
+\item That the full inverse graph of $C$ or of $T$ on the positive integers is a tree rooted at $1$;
+that statement is equivalent to the Collatz conjecture.
+\item Any statement of Section~\ref{sec:not-checked}.
+\end{itemize}
+
+Terras~\cite{terras} proved that almost every positive integer (in natural density) has finite
+stopping time. The present note is a finite window, a parity-vector bijection, a finite tree, and two
+measurements.
+
+\section*{Licence and citation}
+Copyright \textcopyright\ 2026 Benjamin Stanley Frohman. This paper is released under CC~BY~4.0; the
+Lean development is released under Apache-2.0. If you use this work, please cite it.
+
+\begin{thebibliography}{9}
+\bibitem{lagarias} J.~C. Lagarias, The $3x+1$ problem and its generalizations,
+\emph{Amer. Math. Monthly} \textbf{92} (1985), 3--23.
+\bibitem{terras} R.~Terras, A stopping time problem on the positive integers,
+\emph{Acta Arith.} \textbf{30} (1976), 241--252.
+\bibitem{harriss} E.~Harriss, coral drawings of the inverse Collatz tree.
+\bibitem{lean} B.~S. Frohman, \texttt{collatz-tmap-census}, Lean~4 development, GitHub
+\texttt{BenFrohman/collatz-tmap-census}, commit \texttt{2cd290687b1666a120bf8bd1f31ac4ad38b1dcf4}.
+\end{thebibliography}
+
+\end{document}

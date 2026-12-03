@@ -1,0 +1,33 @@
+{
+  "repo": "BenFrohman/collatz-tmap-census",
+  "lock_file": "CollatzCensus/Semantics.lean",
+  "paper": {
+    "title": "The T-map and sqrt(3)/2: a Collatz census below 10^6, a parity-vector bijection for every length, and a coral inverse tree (Version 1.1, corrected)",
+    "section": "Section 2, Machine-checked results (Lean 4, official CI)",
+    "files": {
+      "paper/machine-checked.tex": "50c85d513604e00c6255dd8780111be52672071d41c69dd3e619e39f20895be4",
+      "paper/Frohman_Collatz_Census_2026.tex": "c4039ef3396995df013eb6e8dcc74f4783ed348f57b1264e67a8641c875e4709",
+      "paper/Frohman_Collatz_Census_2026.pdf": "076ac0a947b60805541747791ec29725b5facc81bba59ce1bddde6c6de7f398c"
+    }
+  },
+  "locked_statements": {
+    "Theorem 2.5": "T_reaches_one, C_reaches_one",
+    "Theorem 2.6": "parityVec_bijective, parity_bijective_all_k",
+    "Theorem 2.7": "max_stopping_C",
+    "Theorem 2.8": "max_stopping_T",
+    "Theorem 2.9": "C_record_216367, C_record_230631, C_record_410011, C_record_511935, C_record_626331, C_record_837799",
+    "Theorem 2.10": "C_seed_27",
+    "Theorem 2.11": "T_seed_27",
+    "Theorem 2.12": "coral_C_tree",
+    "Theorem 2.13": "T_delay_837799_ne_524, T_delay_27_ne_111"
+  },
+  "correspondence_theorem": "CollatzCensus.intended_correspondence",
+  "not_machine_checked_in_paper": [
+    "heuristic scale sqrt(3)/2",
+    "measured mean 0.865312",
+    "height densities"
+  ],
+  "approved": true,
+  "approved_by": "Benjamin Stanley Frohman (chat 2026-12-02 03:15 CT: 'Yes approve for your entire plan')",
+  "approved_on": "2026-12-02"
+}

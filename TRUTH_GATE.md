@@ -4,32 +4,39 @@ Copyright (c) 2026 Benjamin Stanley Frohman. Licensed under Apache-2.0.
 
 Read this before touching any Lean statement or writing any public claim about this repository.
 
-`CollatzCensus/Semantics.lean` holds the lock:
+`CollatzCensus/Semantics.lean` holds the lock, `truth-gate.lock.json` records it, and
+`scripts/verify_truth_gate.py` (workflow `Truth gate`) checks it.
 
-* `paper_claim`: an independent Lean transcription of the paper's words, with its own copy
-  of the map `T` (`Paper.T`). It never mentions `formal_claim`.
+* `paper_claim`: a Lean transcription of Section 2, "Machine-checked results (Lean 4, official
+  CI)", of the corrected paper (version 1.1), one conjunct per Theorem 2.5 to 2.13, with its own
+  copies of the definitions (`Paper.T`, `Paper.C`, `Paper.StoppingTime`, `Paper.parity`,
+  `Paper.V`, `Paper.G`, `Paper.IsRecord`). It never mentions `formal_claim`.
 * `formal_claim`: the same statements in the development's vocabulary.
-* `intended_correspondence : formal_claim ↔ paper_claim`, proved by translating the map and the
-  parity vector (not by `Iff.rfl`).
+* `intended_correspondence : formal_claim ↔ paper_claim`, proved by rewriting each paper
+  definition into the development's definition (not by `Iff.rfl`).
 * `paper_claim_holds` is obtained as `intended_correspondence.mp formal_claim_holds`.
 
-Paper: `Frohman_Collatz_Census_2026.pdf` attached to Zenodo draft 24190356, sha256
-`b8e4ec56fc464e1b07cd6a838e721a74ff18115144ec62553c502a5dd24e1cdb`.
+Paper files (sha256 in `truth-gate.lock.json`): `paper/machine-checked.tex`,
+`paper/Frohman_Collatz_Census_2026.tex`, `paper/Frohman_Collatz_Census_2026.pdf`.
 
-**Status: the transcription awaits the author's approval.** Until Benjamin Stanley Frohman
-approves `paper_claim`, nothing here is a certified statement of the paper.
+**Status: approved** by Benjamin Stanley Frohman (chat 2026-12-02 03:15 CT: "Yes approve for
+your entire plan"); `truth-gate.lock.json` has `"approved": true`, and the Truth gate workflow
+runs `scripts/verify_truth_gate.py --require-approved`.
 
 ## What is in the lock and what is not
 
-| Paper claim | Lean | Status |
+| Paper statement | Lean | Status |
 |---|---|---|
-| every `0 < n < 10^6` reaches 1 under `T` | `paper_claim` (part 1), `T_reaches_one` | proved |
-| `π_k : ℤ/2^kℤ → {0,1}^k` bijective for `k = 1..16` | `paper_claim` (part 2); for every `k`: `parity_bijective_all_k` | proved |
-| max stopping time 524 at 837799, in `T`-steps | `paper_claim_max_524_false` | **false as written**: `T` gives 329 (`max_stopping_T`); 524 is the unaccelerated map (`max_stopping_C`) |
-| delay-record table `216367 385 … 837799 524` | `C_records` (all 44 records of `C`); `T_records` (all 44 of `T`) | the table's step counts are `C`-steps |
-| orbit of 27: 111 `T`-steps, peak 9232 | `T_delay_27_ne_111`, `C_seed_27`, `T_seed_27` | **false for `T`** (70 steps, peak 4616); true for `C` |
-| 433-node, 432-edge inverse fragment is a tree | `coral_C_tree` | proved for the reconstruction (inverse tree of `C`, 21 levels); the paper does not define the window, and no depth truncation of `T`'s inverse tree has 433 nodes |
-| measured mean 0.865312 | none | not formalized: a floating-point measurement with no definition in the paper |
+| 2.5 every `0 < n < 10^6` reaches 1 under `T` and under `C` | `T_reaches_one`, `C_reaches_one` | proved |
+| 2.6 `π_k : ℤ/2^kℤ → {0,1}^k` bijective for every `k` | `parity_bijective_all_k` | proved |
+| 2.7 max `C`-stopping time 524, at 837799 | `max_stopping_C` | proved |
+| 2.8 max `T`-stopping time 329, at 837799 | `max_stopping_T` | proved |
+| 2.9 six `C` delay records `216367 385 … 837799 524` | `C_record_*` (all 44 in `C_records`) | proved |
+| 2.10 orbit of 27 under `C`: 111 steps, peak 9232 | `C_seed_27` | proved |
+| 2.11 orbit of 27 under `T`: 70 steps, peak 4616 | `T_seed_27` | proved |
+| 2.12 inverse tree of `C`, 21 levels: 433 vertices, 432 edges, a tree | `coral_C_tree` | proved |
+| 2.13 524 is not the `T`-time of 837799; 111 is not the `T`-time of 27 | `T_delay_837799_ne_524`, `T_delay_27_ne_111` | proved |
+| heuristic scale `√3/2`, measured mean `0.865312`, height densities | none | not machine-checked; labelled so in Section 3 of the paper |
 
 Never change a locked statement to make it pass. A change to `paper_claim` needs the author's
 explicit approval.

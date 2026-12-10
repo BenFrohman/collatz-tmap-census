@@ -18,3 +18,10 @@ keywords:
   - inverse tree
   - computational census
 abstract: "Finite-window computational resolution. Does not prove the Collatz conjecture."
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24190355
+    description: 'Zenodo concept DOI (all versions): A Collatz census below 10^6: measured geometric-mean drift 0.865312 against the coin-flip value √3/2, a parity-vector bijection for every length k, and a coral inverse tree'
+  - type: doi
+    value: 10.5281/zenodo.24810362
+    description: 'Zenodo current version 1.3.1 (2026-12-03): A Collatz census below 10^6: measured geometric-mean drift 0.865312 against the coin-flip value √3/2, a parity-vector bijection for every length k, and a coral inverse tree'

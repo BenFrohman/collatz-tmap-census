@@ -81,3 +81,10 @@ proved in `CollatzCensus/Checker.lean`). Read [`TRUTH_GATE.md`](TRUTH_GATE.md) f
 Rebuild: `lake exe cache get && lake build`. The `Kernel certificate` workflow uploads the
 build log, the scans, `#print axioms` for every theorem, the external kernel re-check and a
 sha256 manifest as the `kernel-certificate` artifact.
+
+## Zenodo records: current versions
+
+Zenodo records cited above or linking to this repository, with their concept DOI and the current version on Zenodo. Version DOIs cited elsewhere in this README for a specific earlier version are left as they were.
+
+- A Collatz census below 10^6: measured geometric-mean drift 0.865312 against the coin-flip value √3/2, a parity-vector bijection for every length k, and a coral inverse tree: concept DOI (all versions) [10.5281/zenodo.24190355](https://doi.org/10.5281/zenodo.24190355); current version 1.3.1 (2026-12-03) [10.5281/zenodo.24810362](https://doi.org/10.5281/zenodo.24810362).
+- Negative Expected Drift Does Not Imply a Unique Attractor at 1: Eliahou Windows, Rhin Linear Forms in Logarithms, and the Collatz Teaming Lemma in Lean 4: concept DOI (all versions) [10.5281/zenodo.23629485](https://doi.org/10.5281/zenodo.23629485); current version 1.2.0 (2026-11-22) [10.5281/zenodo.24451077](https://doi.org/10.5281/zenodo.24451077).
